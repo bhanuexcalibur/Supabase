@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supabase x Bhanu Kumar · Proof of Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,700;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0e0e10;
+  --bg2: #141417;
+  --bg3: #1a1a1f;
+  --border: #2a2a30;
+  --green: #3ECF8E;
+  --green-dim: #2a8f62;
+  --white: #f0f0ee;
+  --muted: #7a7a85;
+  --muted2: #555560;
+  --red: #e85d5d;
+  --amber: #e8b35d;
+  --mono: 'IBM Plex Mono', monospace;
+  --serif: 'Fraunces', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--green-dim); border-radius: 2px; }
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(14,14,16,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.nav-logo span { color: var(--green); }
+
+.nav-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--green); }
+
+.nav-cta {
+  background: transparent;
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.nav-cta:hover { background: var(--green); color: var(--bg); }
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background: var(--muted);
+  transition: all 0.25s;
+}
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 52px;
+  left: 0;
+  right: 0;
+  background: rgba(14,14,16,0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  z-index: 99;
+  padding: 16px 24px;
+  flex-direction: column;
+  gap: 2px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s;
+}
+.mobile-menu a:last-child { border-bottom: none; }
+.mobile-menu a:hover { color: var(--green); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 80px 24px 60px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(62,207,142,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(62,207,142,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.hero-glow {
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(62,207,142,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-label::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 1px;
+  background: var(--green);
+}
+
+.hero-headline {
+  font-family: var(--serif);
+  font-size: clamp(42px, 7vw, 96px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 900px;
+  margin-bottom: 32px;
+}
+.hero-headline em {
+  font-style: italic;
+  color: var(--green);
+}
+
+.hero-sub {
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 48px;
+}
+.hero-sub strong { color: var(--white); font-weight: 500; }
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+}
+.hero-meta-item {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.hero-meta-item a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.hero-meta-item a:hover { color: var(--green); }
+
+.hero-scroll {
+  font-size: 11px;
+  color: var(--green-dim);
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: pulse-slow 2.5s ease-in-out infinite;
+}
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.hero-section-nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.section-pill {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  text-decoration: none;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-pill:hover {
+  color: var(--green);
+  border-color: var(--green);
+}
+.section-pill .pill-num {
+  color: var(--green-dim);
+  font-size: 10px;
+}
+
+/* STAT BAR */
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+.stat-item {
+  padding: 36px 32px;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 300;
+  color: var(--green);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+.stat-source {
+  font-size: 10px;
+  color: var(--muted2);
+  margin-top: 6px;
+}
+
+/* SECTION LAYOUT */
+.section {
+  padding: 80px 24px;
+  border-bottom: 1px solid var(--border);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-header {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 60px;
+}
+.section-num {
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: 0.1em;
+  padding-top: 6px;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.section-title em { font-style: italic; color: var(--green); }
+.section-desc {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 12px;
+  max-width: 580px;
+}
+
+/* COMPETITIVE AUDIT */
+.comp-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+  gap: 0;
+  overflow-x: auto;
+}
+.comp-tab {
+  padding: 12px 20px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--mono);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  margin-bottom: -1px;
+}
+.comp-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+.comp-tab:hover { color: var(--white); }
+
+.comp-panels { }
+.comp-panel { display: none; }
+.comp-panel.active { display: block; }
+
+.comp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 0;
+}
+.comp-col {
+  padding: 32px 28px;
+}
+.comp-divider {
+  background: var(--border);
+}
+.comp-col-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.label-them { color: var(--red); }
+.label-us { color: var(--green); }
+.comp-col-label::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+.comp-point {
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.comp-point:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.comp-point-claim {
+  font-size: 13px;
+  color: var(--white);
+  margin-bottom: 6px;
+  font-style: italic;
+}
+.comp-point-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.comp-counter {
+  background: rgba(62,207,142,0.06);
+  border: 1px solid rgba(62,207,142,0.15);
+  padding: 14px 18px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--white);
+  line-height: 1.6;
+}
+.comp-counter strong { color: var(--green); }
+
+.comp-battlecard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 24px;
+  margin-top: 24px;
+}
+.battlecard-title {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 16px;
+}
+.battlecard-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.battlecard-row:last-child { border-bottom: none; }
+.battlecard-key { color: var(--muted); }
+.battlecard-val { color: var(--white); }
+.battlecard-val.win { color: var(--green); }
+.battlecard-val.risk { color: var(--amber); }
+
+/* GTM BRIEF */
+.gtm-timeline {
+  position: relative;
+  padding-left: 32px;
+}
+.gtm-timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--border);
+}
+
+.gtm-phase {
+  position: relative;
+  margin-bottom: 40px;
+}
+.gtm-phase::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--green);
+  background: var(--bg);
+}
+.gtm-phase-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.gtm-phase-title {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 12px;
+  color: var(--white);
+}
+.gtm-phase-body {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 600px;
+}
+.gtm-phase-body strong { color: var(--white); }
+
+.gtm-icp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 48px;
+}
+.gtm-icp-card {
+  background: var(--bg2);
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.gtm-icp-card:hover { background: var(--bg3); }
+.gtm-icp-card.selected { background: var(--bg3); }
+.icp-icon { font-size: 18px; margin-bottom: 10px; }
+.icp-role {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 6px;
+}
+.icp-name {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--white);
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+.icp-pain {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.icp-detail-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 28px;
+  display: none;
+}
+.icp-detail-panel.visible { display: block; }
+.icp-detail-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 28px;
+}
+.icp-detail-section-title {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.icp-detail-text {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.icp-detail-text strong { color: var(--white); }
+
+/* METRICS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 40px;
+}
+.metric-card {
+  background: var(--bg2);
+  padding: 24px 20px;
+}
+.metric-type {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  margin-bottom: 8px;
+}
+.metric-name {
+  font-size: 12px;
+  color: var(--white);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.metric-why {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* COPY SAMPLES */
+.copy-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.copy-tab {
+  padding: 11px 18px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--mono);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  margin-bottom: -1px;
+}
+.copy-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+.copy-tab:hover { color: var(--white); }
+
+.copy-panels { }
+.copy-panel { display: none; }
+.copy-panel.active { display: block; }
+
+.copy-block {
+  padding: 28px 0;
+}
+.copy-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 16px;
+}
+.copy-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 28px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--white);
+}
+.copy-card .email-header {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.copy-card .email-header strong { color: var(--white); }
+.copy-annotation {
+  background: rgba(62,207,142,0.05);
+  border-left: 2px solid var(--green);
+  padding: 14px 18px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.copy-annotation strong { color: var(--white); }
+
+/* OBJECTION HANDLER */
+.objection-list {
+  border: 1px solid var(--border);
+}
+.objection-item {
+  border-bottom: 1px solid var(--border);
+}
+.objection-item:last-child { border-bottom: none; }
+.objection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.objection-header:hover { background: var(--bg2); }
+.objection-q {
+  font-size: 13px;
+  color: var(--white);
+  font-style: italic;
+  font-family: var(--serif);
+}
+.objection-toggle {
+  font-size: 16px;
+  color: var(--green);
+  transition: transform 0.25s;
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+.objection-item.open .objection-toggle { transform: rotate(45deg); }
+.objection-body {
+  display: none;
+  padding: 0 24px 20px;
+}
+.objection-item.open .objection-body { display: block; }
+.objection-answer {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+.objection-answer strong { color: var(--white); }
+.objection-line {
+  font-size: 12px;
+  color: var(--green);
+  font-style: italic;
+  border-left: 2px solid var(--green);
+  padding-left: 14px;
+}
+
+/* OTHER WORK */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.work-card {
+  background: var(--bg2);
+  padding: 24px;
+  text-decoration: none;
+  display: block;
+  transition: background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.work-card::after {
+  content: '↗';
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 14px;
+  color: var(--green-dim);
+  transition: all 0.2s;
+}
+.work-card:hover { background: var(--bg3); }
+.work-card:hover::after { color: var(--green); transform: translate(2px, -2px); }
+.work-tag {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.work-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+.work-desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 48px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: gap;
+  gap: 24px;
+}
+.footer-name {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 300;
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.footer-links a {
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--green); }
+
+/* FULL WIDTH SECTIONS */
+.full-width {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+.fw-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* UTILITIES */
+.tag {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  color: var(--muted);
+}
+.tag.green { border-color: var(--green-dim); color: var(--green); }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.callout {
+  background: rgba(62,207,142,0.05);
+  border: 1px solid rgba(62,207,142,0.15);
+  padding: 20px 24px;
+  margin: 20px 0;
+  font-size: 13px;
+  color: var(--white);
+  line-height: 1.7;
+}
+.callout strong { color: var(--green); }
+
+hr.section-rule {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 36px 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .hamburger { display: flex; }
+
+  .stat-bar {
+    grid-template-columns: 1fr;
+  }
+  .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat-item:last-child { border-bottom: none; }
+
+  .section-header {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .section-num { padding-top: 0; }
+
+  .comp-grid {
+    grid-template-columns: 1fr;
+  }
+  .comp-divider { display: none; }
+
+  .icp-detail-inner {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero-section-nav { display: none; }
+}
+
+@media (max-width: 480px) {
+  .section { padding: 56px 18px; }
+  .hero { padding: 72px 18px 48px; }
+  .comp-col { padding: 20px 16px; }
+}
+
+/* CURSOR DOT */
+.cursor-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 1.2s step-end infinite;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* FADE IN ANIMATION */
+.fade-in {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">bhanu<span>.</span>kumar × supabase</div>
+  <ul class="nav-links">
+    <li><a href="#audit">Positioning</a></li>
+    <li><a href="#gtm">GTM Brief</a></li>
+    <li><a href="#objections">Battle Card</a></li>
+    <li><a href="#copy">Copy</a></li>
+    <li><a href="#work">Other Work</a></li>
+  </ul>
+  <a href="mailto:bhanukumar0902@gmail.com" class="nav-cta">Say hello →</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#audit" onclick="closeMobileMenu()">Positioning Audit</a>
+  <a href="#gtm" onclick="closeMobileMenu()">GTM Brief</a>
+  <a href="#objections" onclick="closeMobileMenu()">Battle Card</a>
+  <a href="#copy" onclick="closeMobileMenu()">Copy Samples</a>
+  <a href="#work" onclick="closeMobileMenu()">Other Work</a>
+  <a href="mailto:bhanukumar0902@gmail.com" onclick="closeMobileMenu()">Say hello</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-label">Proof of Work · Product Marketing Manager, Enterprise</div>
+
+  <h1 class="hero-headline fade-in">
+    230,000 developers<br>
+    already said <em>yes.</em><br>
+    Now get their CTO<br>
+    to sign the contract<span class="cursor-dot"></span>
+  </h1>
+
+  <p class="hero-sub fade-in">
+    Supabase has done the hardest part of enterprise sales: <strong>earned developer trust at scale.</strong>
+    The PLG engine is running. The AWS Marketplace is live. 250+ enterprise deals are closed.
+    What's left is a messaging and enablement layer that turns "our devs love it"
+    into a C-suite buying decision. That's the PMM problem. This page is how I'd approach it.
+  </p>
+
+  <div class="hero-section-nav fade-in">
+    <a href="#audit" class="section-pill"><span class="pill-num">01</span> Competitive Positioning</a>
+    <a href="#gtm" class="section-pill"><span class="pill-num">02</span> Enterprise GTM Brief</a>
+    <a href="#objections" class="section-pill"><span class="pill-num">03</span> Objection Handler</a>
+    <a href="#copy" class="section-pill"><span class="pill-num">04</span> Copy Samples</a>
+    <a href="#work" class="section-pill"><span class="pill-num">05</span> Other Work</a>
+  </div>
+
+  <div class="hero-meta fade-in">
+    <div class="hero-meta-item">Bhanu Kumar</div>
+    <div class="hero-meta-item"><a href="mailto:bhanukumar0902@gmail.com">bhanukumar0902@gmail.com</a></div>
+    <div class="hero-meta-item"><a href="https://linkedin.com/in/bhanuexcalibur" target="_blank">linkedin.com/in/bhanuexcalibur</a></div>
+    <div class="hero-meta-item"><a href="https://drive.google.com/file/d/15HnBms4gXcr_rMngt8MC2R7xR-cOzMIm/view" target="_blank">Resume ↗</a></div>
+    <div class="hero-scroll">↓ scroll to read</div>
+  </div>
+</section>
+
+<!-- STAT BAR -->
+<div class="stat-bar">
+  <div class="stat-item fade-in">
+    <div class="stat-num">230K+</div>
+    <div class="stat-label">customers globally on Supabase as of May 2026</div>
+    <div class="stat-source">Source: Supabase / Clazar press release, May 2026</div>
+  </div>
+  <div class="stat-item fade-in">
+    <div class="stat-num">250+</div>
+    <div class="stat-label">AWS Marketplace enterprise deals closed since December 2025</div>
+    <div class="stat-source">Source: Supabase / Clazar press release, May 2026</div>
+  </div>
+  <div class="stat-item fade-in">
+    <div class="stat-num">$70M</div>
+    <div class="stat-label">estimated ARR in 2025, up from $30M at end of 2024</div>
+    <div class="stat-source">Source: Sacra estimate, 2025</div>
+  </div>
+</div>
+
+<!-- SECTION 01: COMPETITIVE POSITIONING AUDIT -->
+<div class="section" id="audit">
+  <div class="section-header fade-in">
+    <div class="section-num">Part 01</div>
+    <div>
+      <h2 class="section-title">Competitive positioning<br><em>where the story has room to sharpen</em></h2>
+      <p class="section-desc">Supabase is often framed as "the open-source Firebase alternative." That's accurate, but it's a floor, not a ceiling. Here's where I think the current positioning leaves points on the table, and how I'd sharpen it against the three competitors that come up in enterprise evaluations.</p>
+    </div>
+  </div>
+
+  <div class="fade-in">
+    <div class="comp-tabs">
+      <button class="comp-tab active" data-target="firebase" onclick="switchCompTab(this, 'firebase')">vs. Firebase</button>
+      <button class="comp-tab" data-target="neon" onclick="switchCompTab(this, 'neon')">vs. Neon</button>
+      <button class="comp-tab" data-target="planetscale" onclick="switchCompTab(this, 'planetscale')">vs. PlanetScale</button>
+    </div>
+
+    <div class="comp-panels">
+
+      <!-- FIREBASE -->
+      <div class="comp-panel active" id="panel-firebase">
+        <div class="comp-grid">
+          <div class="comp-col">
+            <div class="comp-col-label label-them">Firebase's strongest claims</div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"We're Google infrastructure."</div>
+              <div class="comp-point-note">Enterprise procurement teams trust Google-backed products. Especially inside companies already on GCP. The "Google" brand does real work in a Procurement conversation.</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"One SDK, every platform."</div>
+              <div class="comp-point-note">Firebase's client SDKs for iOS, Android, and web are battle-tested. Mobile teams in particular have years of Firebase muscle memory baked in.</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"We scale with you, no DBA needed."</div>
+              <div class="comp-point-note">Firestore's auto-scaling with no schema is a real operational simplicity story for teams that don't want to think about indexes or migrations.</div>
+            </div>
+          </div>
+
+          <div class="comp-divider"></div>
+
+          <div class="comp-col">
+            <div class="comp-col-label label-us">Where Supabase owns the room</div>
+            <div class="comp-point">
+              <div class="comp-point-claim">The lock-in question comes up in every enterprise deal</div>
+              <div class="comp-counter"><strong>Counter:</strong> "Firebase means your data model is Firebase's data model. When you need a JOIN, a stored procedure, or a compliance audit trail, you're writing workarounds. Supabase is 100% Postgres. Your data lives in a real database, and your team can migrate, query, and own it without us."</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">The "Google infrastructure" frame cuts both ways</div>
+              <div class="comp-counter"><strong>Counter:</strong> "Google deprecated Google+, Stadia, and Inbox. Enterprise buyers with Firebase in their stack have already had that conversation with their lawyers. Supabase is open-source. The code doesn't disappear if we do."</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">Querying NoSQL at enterprise scale is painful</div>
+              <div class="comp-counter"><strong>Counter:</strong> "Firestore's query model is constrained by design. The moment a Procurement team wants 'show me every transaction over $10K from accounts in Germany in Q3,' that's a SQL query. Supabase doesn't make you choose between simplicity and power."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp-battlecard">
+          <div class="battlecard-title">Battle card snapshot / Supabase vs. Firebase</div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">ICP signal</div>
+            <div class="battlecard-val">Teams that outgrew Firestore's query model. Backend engineers tired of NoSQL workarounds. CTOs asking about vendor dependency.</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Opening question</div>
+            <div class="battlecard-val win">"When was the last time you had to write a Firestore workaround for something a SQL JOIN would've solved in 30 seconds?"</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Biggest risk</div>
+            <div class="battlecard-val risk">Teams with heavy GCP commit spend will push back on moving off Firebase to protect their GCP credits. Have the AWS Marketplace angle ready.</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Closing frame</div>
+            <div class="battlecard-val">Postgres is the most-used database in the world. The talent market, tooling, and documentation all exist. You're not adopting something experimental. You're just removing the NoSQL layer that was in the way.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEON -->
+      <div class="comp-panel" id="panel-neon">
+        <div class="comp-grid">
+          <div class="comp-col">
+            <div class="comp-col-label label-them">Neon's strongest claims</div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"We're the branching-first Postgres."</div>
+              <div class="comp-point-note">Neon's branching story for dev/staging environments is genuinely strong for teams doing schema-heavy development. Databricks' acquisition in 2025 gave them enterprise credibility overnight.</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"Serverless Postgres with no cold starts from us."</div>
+              <div class="comp-point-note">Neon's autoscaling model is built for bursty workloads. Pure-serverless pricing is a real competitive angle for teams that hate provisioning.</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"Databricks-backed. That's data stack credibility."</div>
+              <div class="comp-point-note">Post-acquisition, Neon can walk into data teams and claim a seat at the analytics table. That's a channel Supabase doesn't own yet.</div>
+            </div>
+          </div>
+
+          <div class="comp-divider"></div>
+
+          <div class="comp-col">
+            <div class="comp-col-label label-us">Where Supabase owns the room</div>
+            <div class="comp-point">
+              <div class="comp-point-claim">Neon is a database. Supabase is a backend.</div>
+              <div class="comp-counter"><strong>Counter:</strong> "Neon solves one thing really well: the database layer. Supabase is database + auth + storage + edge functions + vector search + real-time. For an engineering team that wants to ship fast, that's not six tools. It's one decision."</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">Databricks acquisition = enterprise complexity</div>
+              <div class="comp-counter"><strong>Counter:</strong> "Neon is now a Databricks company. That means a roadmap set by a data platform with enterprise priorities, not developer experience priorities. The product that loved you for branching is now accountable to a different buyer."</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">Supabase's branching exists too</div>
+              <div class="comp-counter"><strong>Counter:</strong> "Supabase has database branching. But it ships alongside auth branching and storage branching. Your whole backend can branch, not just the schema."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp-battlecard">
+          <div class="battlecard-title">Battle card snapshot / Supabase vs. Neon</div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">ICP signal</div>
+            <div class="battlecard-val">Startups evaluating Postgres-native stacks. AI/ML teams building on Databricks who want a lightweight app layer. Teams that heard "Databricks acquired Neon."</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Opening question</div>
+            <div class="battlecard-val win">"Are you just looking for a database, or are you building a backend that needs to ship auth and APIs alongside the data layer?"</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Biggest risk</div>
+            <div class="battlecard-val risk">Teams building pure data pipelines don't need auth or edge functions. For those buyers, Neon's simplicity is actually an asset. Know when not to fight the comparison.</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Closing frame</div>
+            <div class="battlecard-val">Neon is a better Postgres. Supabase is a complete backend. If you're shipping a product, not just storing data, that distinction matters more than branching speed benchmarks.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLANETSCALE -->
+      <div class="comp-panel" id="panel-planetscale">
+        <div class="comp-grid">
+          <div class="comp-col">
+            <div class="comp-col-label label-them">PlanetScale's strongest claims</div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"MySQL at infinite scale, schema changes with no downtime."</div>
+              <div class="comp-point-note">PlanetScale's non-blocking schema changes are a genuine operational improvement for teams that've been burned by MySQL migrations during peak traffic.</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">"Built by the Vitess team."</div>
+              <div class="comp-point-note">Vitess powers YouTube, GitHub, and Slack at scale. For engineering VPs who know that lineage, the credibility signal is real.</div>
+            </div>
+          </div>
+
+          <div class="comp-divider"></div>
+
+          <div class="comp-col">
+            <div class="comp-col-label label-us">Where Supabase owns the room</div>
+            <div class="comp-point">
+              <div class="comp-point-claim">MySQL vs. Postgres is a real hiring and tooling conversation</div>
+              <div class="comp-counter"><strong>Counter:</strong> "Postgres is the most commonly required database skill on engineering job postings globally. PostGIS, pgvector, pg_cron: none of these exist in MySQL. For teams building AI-native products, vector search inside the same database is a real advantage."</div>
+            </div>
+            <div class="comp-point">
+              <div class="comp-point-claim">PlanetScale is a database product. Supabase is a platform.</div>
+              <div class="comp-counter"><strong>Counter:</strong> "PlanetScale gives you a very fast, very scalable MySQL. That's it. When your engineering team asks 'where does auth live?' the answer isn't PlanetScale. For us it is. That matters for small teams who can't afford to own six vendor relationships."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp-battlecard">
+          <div class="battlecard-title">Battle card snapshot / Supabase vs. PlanetScale</div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">ICP signal</div>
+            <div class="battlecard-val">Legacy MySQL shops evaluating managed alternatives. Fintech and enterprise teams with strict uptime SLAs. Engineering VPs who care about operational complexity.</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Opening question</div>
+            <div class="battlecard-val win">"How much of your engineering time goes into managing the layer around the database — auth, file storage, API routing — vs. the product itself?"</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Biggest risk</div>
+            <div class="battlecard-val risk">Large teams already deep in MySQL don't want a migration story. For those accounts, frame Supabase as the right choice for new services, not as a rip-and-replace.</div>
+          </div>
+          <div class="battlecard-row">
+            <div class="battlecard-key">Closing frame</div>
+            <div class="battlecard-val">PlanetScale is the best version of a MySQL solution. Supabase is a different answer to the same question — and it comes with an entire backend stack that PlanetScale will never have a roadmap for.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 02: ENTERPRISE GTM BRIEF -->
+<div class="section" id="gtm">
+  <div class="section-header fade-in">
+    <div class="section-num">Part 02</div>
+    <div>
+      <h2 class="section-title">Enterprise GTM brief<br><em>moving from dev-first to CTO-signed</em></h2>
+      <p class="section-desc">Supabase's growth engine is PLG. That's a huge asset. But it also creates a specific GTM problem: the developer who loves the product isn't the one writing the purchase order. Here's how I'd think about the enablement layer that bridges that gap.</p>
+    </div>
+  </div>
+
+  <div class="fade-in">
+    <div class="callout">
+      <strong>The core insight:</strong> Supabase already has the developer's trust. The enterprise motion isn't about generating demand at the bottom of the funnel. It's about equipping Sales and CS to <strong>convert existing champion relationships into procurement conversations</strong> at the top.
+    </div>
+
+    <div class="gtm-timeline">
+      <div class="gtm-phase fade-in">
+        <div class="gtm-phase-label">Signal Layer</div>
+        <div class="gtm-phase-title">Identifying which PLG accounts are ready to move</div>
+        <div class="gtm-phase-body">
+          Not every active Supabase project is enterprise-ready. The ones that are have specific signals. A single team that's been on Pro for 6+ months, expanded compute twice, and asked a support question about SOC 2 is a different account from a solo developer on the free tier.<br><br>
+          <strong>I'd build a scoring framework with Product and CS</strong> that surfaces these accounts before they start a competitor evaluation. Signals worth tracking: compute expansion events, auth MAU growth above 50K, ticket volume around compliance questions, team seat additions, and inbound questions about SSO or Terraform support.
+        </div>
+      </div>
+
+      <div class="gtm-phase fade-in">
+        <div class="gtm-phase-label">Champion Layer</div>
+        <div class="gtm-phase-title">Arming the developer to make the internal case</div>
+        <div class="gtm-phase-body">
+          The developer who loves Supabase is your best sales asset — but only if they have something to hand their manager. Right now, there's no "internal pitch deck" that a developer can forward to their CTO and say "here's why we should formalize this."<br><br>
+          <strong>I'd build a champion kit:</strong> a one-page ROI frame (hours saved on auth setup, infra reduction vs. self-hosted Postgres + separate auth provider), a security brief that answers the first three questions any CTO will ask, and a case study in a format that reads like a Hacker News post, not a vendor whitepaper.
+        </div>
+      </div>
+
+      <div class="gtm-phase fade-in">
+        <div class="gtm-phase-label">Executive Layer</div>
+        <div class="gtm-phase-title">The CTO conversation is not about features</div>
+        <div class="gtm-phase-body">
+          A CTO evaluating Supabase doesn't care about pgvector syntax. They care about three things: <strong>will my team be productive, will I regret this choice in 3 years, and can I defend this to Legal.</strong><br><br>
+          The messaging for this buyer needs to lead with: open-source so there's no vendor hostage situation, Postgres so the talent pool is enormous, and AWS Marketplace availability so the procurement story is a 5-minute conversation, not a net-new vendor relationship.<br><br>
+          The current website doesn't tell this story to this buyer. The hero copy and product pages are written for developers. Which is correct for PLG. But the enterprise tier needs a separate content surface that speaks CTO.
+        </div>
+      </div>
+
+      <div class="gtm-phase fade-in">
+        <div class="gtm-phase-label">Procurement Layer</div>
+        <div class="gtm-phase-title">AWS Marketplace as the enterprise unlock</div>
+        <div class="gtm-phase-body">
+          The December 2025 AWS Marketplace launch and the 250+ deals since are a real signal. But most enterprise buyers don't discover tools through the Marketplace. They discover them through their developers and then ask "can we procure this through our existing contracts?"<br><br>
+          <strong>The PMM work here is to make sure the answer is visible before they ask.</strong> Every enterprise-facing page, every sales deck, every CTO email should mention AWS Marketplace in the first 100 words. It removes the single biggest procurement objection before it surfaces.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-rule">
+
+  <div class="fade-in">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:20px;">Click a buyer below to see how the conversation shifts for each stakeholder in an enterprise deal:</p>
+    <div class="gtm-icp-grid">
+      <div class="gtm-icp-card" onclick="toggleICP('dev')">
+        <div class="icp-icon">⌨️</div>
+        <div class="icp-role">Champion</div>
+        <div class="icp-name">The Backend Engineer</div>
+        <div class="icp-pain">Loves the product. Needs ammo to forward to their manager.</div>
+      </div>
+      <div class="gtm-icp-card" onclick="toggleICP('em')">
+        <div class="icp-icon">📋</div>
+        <div class="icp-role">Influencer</div>
+        <div class="icp-name">Engineering Manager</div>
+        <div class="icp-pain">Cares about team velocity, onboarding speed, and what happens when someone quits.</div>
+      </div>
+      <div class="gtm-icp-card" onclick="toggleICP('cto')">
+        <div class="icp-icon">🏗️</div>
+        <div class="icp-role">Decision Maker</div>
+        <div class="icp-name">CTO / VP Engineering</div>
+        <div class="icp-pain">Needs to defend the choice to Legal, Finance, and the board. Wants no surprises.</div>
+      </div>
+      <div class="gtm-icp-card" onclick="toggleICP('proc')">
+        <div class="icp-icon">📑</div>
+        <div class="icp-role">Gatekeeper</div>
+        <div class="icp-name">Procurement / Legal</div>
+        <div class="icp-pain">Looking for SOC 2, DPA, and a contract they can process without a 6-week vendor review.</div>
+      </div>
+    </div>
+    <div class="icp-detail-panel" id="icp-detail">
+      <div class="icp-detail-inner" id="icp-detail-inner"></div>
+    </div>
+  </div>
+
+  <hr class="section-rule">
+
+  <div class="fade-in">
+    <p style="font-size:11px;color:var(--green);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px;">Key metrics I'd track for this motion</p>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-type">Primary</div>
+        <div class="metric-name">PLG-to-Enterprise Conversion Rate</div>
+        <div class="metric-why">% of Pro accounts (6+ months, 2+ compute expansions) that upgrade to Team/Enterprise within 90 days of first sales touch.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-type">Primary</div>
+        <div class="metric-name">Champion Kit Engagement</div>
+        <div class="metric-why">% of sales-touched accounts where a developer-forwarded brief was opened by a non-developer stakeholder. Signals internal advocacy is working.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-type">Secondary</div>
+        <div class="metric-name">Competitive Win Rate (named segment)</div>
+        <div class="metric-why">Tracked by competitor: Firebase, Neon, PlanetScale. Win rate at 90 days. Also tracks which battle card talking points correlated with wins.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-type">Leading signal</div>
+        <div class="metric-name">Compliance Question Volume</div>
+        <div class="metric-why">Number of "do you have SOC 2 / SSO / DPA" questions from existing PLG accounts per week. Leading indicator that an account is starting an enterprise evaluation.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 03: OBJECTION HANDLER -->
+<div class="section" id="objections">
+  <div class="section-header fade-in">
+    <div class="section-num">Part 03</div>
+    <div>
+      <h2 class="section-title">Objection handler<br><em>the five things enterprise buyers actually say</em></h2>
+      <p class="section-desc">These aren't invented. They're the real objections that come up when a PLG product tries to move upmarket. Each one has a specific counter that the sales team can own without sounding like they read it from a script.</p>
+    </div>
+  </div>
+
+  <div class="objection-list fade-in">
+    <div class="objection-item">
+      <div class="objection-header" onclick="toggleObjection(this)">
+        <div class="objection-q">"We're already committed to Firebase / GCP. Switching is a 6-month project."</div>
+        <div class="objection-toggle">+</div>
+      </div>
+      <div class="objection-body">
+        <div class="objection-answer">
+          This isn't wrong. Migration is real work, and a full rip-and-replace is rarely the right starting point. The counter isn't to argue about migration effort. It's to change the frame.<br><br>
+          <strong>Start with new services, not existing ones.</strong> Every engineering team is building something new right now. The question is: "Is there a new project, microservice, or internal tool in your current sprint where you'd pick the database without a committee if you could?" That's the entry point. Not a migration conversation.
+        </div>
+        <div class="objection-line">"We're not asking you to migrate. We're asking you to try it on the next thing you build. Most teams who do don't go back."</div>
+      </div>
+    </div>
+
+    <div class="objection-item">
+      <div class="objection-header" onclick="toggleObjection(this)">
+        <div class="objection-q">"We need SOC 2 Type II and a signed DPA before we can put this in production."</div>
+        <div class="objection-toggle">+</div>
+      </div>
+      <div class="objection-body">
+        <div class="objection-answer">
+          Supabase holds SOC 2 Type II and ISO 27001 certifications at the Team tier and above. This objection should never make it past the first sales email if the right materials are in front of the buyer.<br><br>
+          <strong>The PMM fix here is upstream.</strong> Compliance documentation should be findable in under 30 seconds, not buried in a Trust page that requires a Google search. Every enterprise-facing asset should include a "Security &amp; Compliance" section or link that proactively answers this before the question is asked. If a prospect has to ask, we've already created friction.
+        </div>
+        <div class="objection-line">"We're SOC 2 Type II and ISO 27001 certified at the Team tier. DPA is standard and can be countersigned same day. Who do I send it to?"</div>
+      </div>
+    </div>
+
+    <div class="objection-item">
+      <div class="objection-header" onclick="toggleObjection(this)">
+        <div class="objection-q">"We self-host Postgres already. Why do we need Supabase?"</div>
+        <div class="objection-toggle">+</div>
+      </div>
+      <div class="objection-body">
+        <div class="objection-answer">
+          This is the objection from an engineering team, not a CTO. And it's the most common one from teams that are technically sophisticated.<br><br>
+          <strong>The right question back is:</strong> "Who manages your auth layer? Your storage? Your connection pooler? Your real-time subscriptions?" Most teams that self-host Postgres are also stitching together 3-5 other tools alongside it. Supabase is not a replacement for Postgres. It's the layer around Postgres that most teams are building themselves, badly, and maintaining forever.
+        </div>
+        <div class="objection-line">"You're not replacing Postgres. You're replacing the six tools you built around Postgres, plus the on-call rotation that keeps them running."</div>
+      </div>
+    </div>
+
+    <div class="objection-item">
+      <div class="objection-header" onclick="toggleObjection(this)">
+        <div class="objection-q">"We're an AI company. We need vector search. Does Supabase actually handle that at scale?"</div>
+        <div class="objection-toggle">+</div>
+      </div>
+      <div class="objection-body">
+        <div class="objection-answer">
+          pgvector is a Postgres extension, and Supabase ships it natively. Vector embeddings live in the same database as the rest of the application data. No separate vector store, no synchronization problem, no added latency from a round-trip to Pinecone or Weaviate.<br><br>
+          <strong>The positioning angle for AI buyers:</strong> "Every AI company eventually hits the question of where vectors live. If they're in a separate system, you have a sync problem, a cost problem, and a query problem. If they're in Supabase, you can join them against your users table, your transactions table, or anything else. That's a different class of capability."
+        </div>
+        <div class="objection-line">"Your embeddings should live next to your data. Running a similarity search that also filters by user ID shouldn't require two systems and a cache layer."</div>
+      </div>
+    </div>
+
+    <div class="objection-item">
+      <div class="objection-header" onclick="toggleObjection(this)">
+        <div class="objection-q">"I've heard Supabase is for startups. We're a 500-person engineering org."</div>
+        <div class="objection-toggle">+</div>
+      </div>
+      <div class="objection-body">
+        <div class="objection-answer">
+          This is a perception problem, not a product problem. And it's probably the most important one for the enterprise PMM to own. The "devs love it, enterprises don't know about it yet" gap is real, and it closes through proof.<br><br>
+          <strong>Two things help most here:</strong> customer references that are recognizable names (something a case study program should prioritize), and the AWS Marketplace footprint. A tool that's available in AWS Marketplace and used inside large enterprises is no longer a startup tool. It's a procurement-approved vendor. The narrative needs to catch up to where the product actually is.
+        </div>
+        <div class="objection-line">"250 enterprise deals through AWS Marketplace since December. SOC 2 Type II, Terraform support, private Slack for enterprise accounts. We've been enterprise-ready for a while. We're just now making sure the marketing says so."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 04: COPY SAMPLES -->
+<div class="section" id="copy">
+  <div class="section-header fade-in">
+    <div class="section-num">Part 04</div>
+    <div>
+      <h2 class="section-title">Copy samples<br><em>three moments, three different readers</em></h2>
+      <p class="section-desc">One cold outreach to a CTO at a late-stage startup, one homepage rewrite for the enterprise tier, and one LinkedIn one-liner for a paid campaign. Each written for a specific buyer at a specific moment, not for a style guide.</p>
+    </div>
+  </div>
+
+  <div class="fade-in">
+    <div class="copy-tabs">
+      <button class="copy-tab active" data-target="email" onclick="switchCopyTab(this, 'email')">CTO Outreach</button>
+      <button class="copy-tab" data-target="homepage" onclick="switchCopyTab(this, 'homepage')">Homepage Rewrite</button>
+      <button class="copy-tab" data-target="linkedin" onclick="switchCopyTab(this, 'linkedin')">LinkedIn Ad Copy</button>
+    </div>
+
+    <div class="copy-panels">
+
+      <div class="copy-panel active" id="copypanel-email">
+        <div class="copy-block">
+          <div class="copy-label">Cold email / CTO at a late-stage AI startup (Series B, 80-200 engineers)</div>
+          <div class="copy-card">
+            <div class="email-header">
+              <strong>Subject:</strong> quick question about your backend stack<br>
+              <strong>To:</strong> [CTO Name]<br>
+              <strong>From:</strong> [AE / SDR Name]
+            </div>
+            <p>Hi [Name],</p>
+            <br>
+            <p>Saw you're building [product] with a fairly large Postgres footprint based on [signal — job posting / GitHub / LinkedIn post]. Quick question: how many separate tools does your team run alongside that database right now? Auth, storage, vector search, connection pooling?</p>
+            <br>
+            <p>I ask because teams at your stage typically reach a point where the "glue" around Postgres starts costing as much engineering time as the product itself.</p>
+            <br>
+            <p>Supabase puts the whole backend layer — auth, storage, edge functions, pgvector, real-time — inside the same Postgres instance your team is already running. No new vendor relationships. If you're on AWS, you can procure it through your existing Marketplace agreement in about 5 minutes.</p>
+            <br>
+            <p>Worth 20 minutes if that's a real problem right now?</p>
+            <br>
+            <p>[Name]</p>
+          </div>
+          <div class="copy-annotation">
+            <strong>Why it's written this way:</strong> Opens with a question rather than a claim. The "[signal]" field forces personalization — this email doesn't get sent without one. The core argument (your glue is costing you) is made in one sentence. AWS Marketplace mention removes the procurement objection before it surfaces. Closes with a time-bounded, low-friction ask.
+          </div>
+        </div>
+      </div>
+
+      <div class="copy-panel" id="copypanel-homepage">
+        <div class="copy-block">
+          <div class="copy-label">Enterprise tier headline rewrite / supabase.com — current vs. proposed</div>
+          <div class="two-col" style="margin-bottom:20px;">
+            <div>
+              <p style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);margin-bottom:12px;">Current framing</p>
+              <div class="copy-card" style="border-color:rgba(232,93,93,0.3);">
+                <p style="font-size:18px;font-family:var(--serif);color:var(--muted);">"The open source Firebase alternative."</p>
+                <br>
+                <p style="font-size:12px;color:var(--muted);">Build production-grade applications with a Postgres database, Authentication, instant APIs, Edge Functions, Realtime subscriptions and Storage.</p>
+              </div>
+            </div>
+            <div>
+              <p style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--green);margin-bottom:12px;">Proposed for enterprise surface</p>
+              <div class="copy-card" style="border-color:rgba(62,207,142,0.3);">
+                <p style="font-size:18px;font-family:var(--serif);color:var(--white);">"The backend your team already understands. On Postgres, in AWS, with a contract you can sign today."</p>
+                <br>
+                <p style="font-size:12px;color:var(--muted);">Supabase is Postgres with everything your team needs built in: auth, storage, edge functions, and vector search. SOC 2 Type II certified. Available in AWS Marketplace. No new vendor review required.</p>
+              </div>
+            </div>
+          </div>
+          <div class="copy-annotation">
+            <strong>Why the rewrite:</strong> The current hero speaks to a developer who already knows Firebase and wants something open-source. The enterprise buyer doesn't care about Firebase. They care about: familiarity (Postgres), procurement simplicity (AWS Marketplace), and legal clearance (SOC 2). The rewrite front-loads all three and removes the comparison frame that makes the message sound like a challenger rather than a default choice.
+          </div>
+        </div>
+      </div>
+
+      <div class="copy-panel" id="copypanel-linkedin">
+        <div class="copy-block">
+          <div class="copy-label">LinkedIn paid / targeting: Engineering Managers and CTOs at Series B-D companies</div>
+          <div class="copy-card">
+            <p>Your devs love Supabase. Now Legal has questions.</p>
+            <br>
+            <p>SOC 2 Type II. ISO 27001. SSO. AWS Marketplace. Terraform.</p>
+            <br>
+            <p>The same product your team has been building on for the last six months is enterprise-ready. You just haven't had anyone tell you that yet.</p>
+            <br>
+            <p>Supabase Team → <span style="color:var(--green)">supabase.com/enterprise</span></p>
+          </div>
+          <div class="copy-annotation">
+            <strong>Why it works:</strong> Opens with the exact scenario this buyer is already living: developers have been using it; the enterprise review hasn't happened yet. The compliance list in the second paragraph is a scanner — it tells the reader in 5 seconds whether Supabase clears their bar. The closing line reframes the product they already know, not a new thing to evaluate. The CTA is declarative, not a question.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 05: OTHER WORK -->
+<div class="section" id="work">
+  <div class="section-header fade-in">
+    <div class="section-num">Part 05</div>
+    <div>
+      <h2 class="section-title">Other relevant work<br><em>projects that show how I think</em></h2>
+      <p class="section-desc">A selection from recent PoWs, picked for what's closest to the problems on the Supabase enterprise PMM roadmap: competitive positioning, PLG-to-enterprise GTM, developer-audience messaging, and fintech compliance copy.</p>
+    </div>
+  </div>
+
+  <div class="work-grid fade-in">
+    <a href="https://bhanuexcalibur.github.io/Stripe/" target="_blank" class="work-card">
+      <div class="work-tag">Pricing GTM · Developer Tools</div>
+      <div class="work-title">Stripe PMM · Pricing</div>
+      <div class="work-desc">Enterprise pricing narrative, developer-to-finance buyer messaging, and a GTM brief for Stripe's pricing surface. Relevant for Supabase's own pricing and packaging work as the product moves upmarket.</div>
+    </a>
+    <a href="https://bhanuexcalibur.github.io/ChargeBee/" target="_blank" class="work-card">
+      <div class="work-tag">PLG · Billing · Enterprise GTM</div>
+      <div class="work-title">Chargebee PMM</div>
+      <div class="work-desc">Messaging audit and GTM brief for a PLG company moving upmarket into enterprise billing. The dev-to-RevOps influence chain work maps directly to Supabase's developer-to-CTO problem.</div>
+    </a>
+    <a href="https://bhanuexcalibur.github.io/Continuous/" target="_blank" class="work-card">
+      <div class="work-tag">InfoSec · Competitive Intel · Cross-sell</div>
+      <div class="work-title">Continuous PMM · InfoSec</div>
+      <div class="work-desc">Cross-sell playbook for a 1,600-account installed base, plus competitive positioning and objection handling. The methodology for identifying expansion signals maps to Supabase's PLG-to-enterprise motion.</div>
+    </a>
+    <a href="https://bhanuexcalibur.github.io/Canonical/" target="_blank" class="work-card">
+      <div class="work-tag">Developer Infra · Open Source</div>
+      <div class="work-title">Canonical PMM · IoT</div>
+      <div class="work-desc">GTM brief and messaging audit for Canonical's Ubuntu Pro for Devices. Open-source developer infrastructure with enterprise compliance requirements — the same tension Supabase is navigating.</div>
+    </a>
+    <a href="https://bhanuexcalibur.github.io/Lifesight/" target="_blank" class="work-card">
+      <div class="work-tag">AI-native Product · Data Platform</div>
+      <div class="work-title">Lifesight PMM</div>
+      <div class="work-desc">Positioning and messaging audit for a data and AI platform. The "technical platform that needs a business narrative" challenge is similar to Supabase's enterprise surface.</div>
+    </a>
+    <a href="https://bhanuexcalibur.github.io/Razorpay/" target="_blank" class="work-card">
+      <div class="work-tag">Developer-first · Fintech Infrastructure</div>
+      <div class="work-title">Razorpay PMM</div>
+      <div class="work-desc">GTM and messaging for a developer-first fintech infrastructure product. The challenge of making a technically deep product legible to non-developer buyers is directly relevant here.</div>
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-name">Bhanu Kumar</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;">Product Marketing · B2B SaaS · Developer Infrastructure</div>
+  </div>
+  <div class="footer-links">
+    <a href="mailto:bhanukumar0902@gmail.com">bhanukumar0902@gmail.com</a>
+    <a href="https://linkedin.com/in/bhanuexcalibur" target="_blank">LinkedIn</a>
+    <a href="https://drive.google.com/file/d/15HnBms4gXcr_rMngt8MC2R7xR-cOzMIm/view" target="_blank">Resume</a>
+  </div>
+</footer>
+
+<script>
+// NAV
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+});
+function closeMobileMenu() {
+  mobileMenu.classList.remove('open');
+}
+
+// COMP TABS
+function switchCompTab(btn, target) {
+  document.querySelectorAll('.comp-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.comp-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + target).classList.add('active');
+}
+
+// COPY TABS
+function switchCopyTab(btn, target) {
+  document.querySelectorAll('.copy-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.copy-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('copypanel-' + target).classList.add('active');
+}
+
+// OBJECTION ACCORDION
+function toggleObjection(header) {
+  const item = header.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.objection-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ICP PERSONAS
+const icpData = {
+  dev: {
+    pain: { title: 'What they\'re feeling', text: 'They love the product and want the team to commit. But they can\'t book a procurement meeting. They need something to forward.' },
+    message: { title: 'What unlocks them', text: '<strong>The champion kit:</strong> a short "why Supabase" one-pager that leads with team velocity, shows the cost of alternatives, and ends with compliance bullet points. Something they can paste into a Slack thread.' },
+    channel: { title: 'How to reach them', text: 'They\'re already in the product. Usage-based nudges, in-dashboard prompts when MAUs hit thresholds, and community posts that give them language to use with their manager.' }
+  },
+  em: {
+    pain: { title: 'What they\'re feeling', text: 'They care about what happens when a team member quits, onboarding ramp for new engineers, and not getting paged at 2am because a dependency broke.' },
+    message: { title: 'What unlocks them', text: '<strong>Operational reliability framing:</strong> Postgres is the most common database skill. Supabase doesn\'t create lock-in. If someone leaves, the next hire already knows the tools.' },
+    channel: { title: 'How to reach them', text: 'Engineering blog content, case studies framed around team productivity, and LinkedIn targeting. They\'re often the ones who forward things to the CTO.' }
+  },
+  cto: {
+    pain: { title: 'What they\'re feeling', text: 'They need to defend the vendor choice to Legal, Finance, and the board. They want to avoid a surprise 18 months from now. They have 12 other decisions to make this week.' },
+    message: { title: 'What unlocks them', text: '<strong>Three-sentence brief:</strong> Open-source, so no lock-in. Postgres, so massive talent pool. AWS Marketplace, so procurement is done in 5 minutes.' },
+    channel: { title: 'How to reach them', text: 'Direct outbound from AE (personalised), a separate enterprise landing page, and references from peers who\'ve already made the call. They don\'t read blog posts.' }
+  },
+  proc: {
+    pain: { title: 'What they\'re feeling', text: 'They need to verify the security posture, get a DPA countersigned, and confirm the procurement path. Every new vendor is 4 weeks of review unless it comes through an existing channel.' },
+    message: { title: 'What unlocks them', text: '<strong>Procurement shortcut:</strong> SOC 2 Type II, ISO 27001, available in AWS Marketplace. DPA available same day. If they\'re already an AWS customer, there\'s no new vendor review.' },
+    channel: { title: 'How to reach them', text: 'Not a channel problem — they\'re looped in by the CTO or champion. The job is to make sure the collateral exists and is findable. Trust page, security brief, sample DPA on request.' }
+  }
+};
+
+let currentICP = null;
+
+function toggleICP(id) {
+  const panel = document.getElementById('icp-detail');
+  const inner = document.getElementById('icp-detail-inner');
+  const cards = document.querySelectorAll('.gtm-icp-card');
+
+  if (currentICP === id) {
+    panel.classList.remove('visible');
+    cards.forEach(c => c.classList.remove('selected'));
+    currentICP = null;
+    return;
+  }
+
+  currentICP = id;
+  cards.forEach(c => c.classList.remove('selected'));
+  const idx = ['dev','em','cto','proc'].indexOf(id);
+  if (idx !== -1) cards[idx].classList.add('selected');
+
+  const d = icpData[id];
+  inner.innerHTML = `
+    <div>
+      <div class="icp-detail-section-title">${d.pain.title}</div>
+      <div class="icp-detail-text">${d.pain.text}</div>
+    </div>
+    <div>
+      <div class="icp-detail-section-title">${d.message.title}</div>
+      <div class="icp-detail-text">${d.message.text}</div>
+    </div>
+    <div>
+      <div class="icp-detail-section-title">${d.channel.title}</div>
+      <div class="icp-detail-text">${d.channel.text}</div>
+    </div>
+  `;
+  panel.classList.add('visible');
+}
+
+// SCROLL ANIMATIONS
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
